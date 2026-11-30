@@ -984,7 +984,7 @@ export const selectStatisticsTaskState = () => {
 
 
 export const selectProjectSelectAll = (params: any) => {
-  return http.request<ApiResponse<any>>("post", "bug/project_select_all", {
+  return http.request<ApiResponse<any>>("post", "/bug/project_select_all", {
     data: {
       project_id: params.project_id
     }
@@ -1132,7 +1132,7 @@ export const selectTaskStatistics = (params: {
 }) => {
   return http.request<ApiResponse<Record<string, any[]> | any[]>>(
     "post",
-    "department/task_select",
+    "/department/task_select",
     {
       data: {
         department: params.department || "",

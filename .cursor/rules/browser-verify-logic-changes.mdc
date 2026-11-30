@@ -1,0 +1,51 @@
+---
+description: 逻辑代码改动后必须用内置浏览器（cursor-ide-browser）验证后再宣称完成
+alwaysApply: true
+---
+
+# 逻辑改动 · 内置浏览器验证
+
+本会话若改动**应用行为**相关代码（`src/` 下 views/components/api/store/router/utils/hooks、`packages/mobile/src/`），且可能影响页面流程、数据、表单、路由或权限，**未做浏览器验证前不得宣称任务完成**。用户明确说只改文档、只审查、不要浏览器时可跳过并说明原因。
+
+**通常跳过**：纯文档、仅注释/文案、纯样式且不改交互、纯类型、无运行时影响的配置。
+
+**验证端**：以 **PC 管理端**（根目录 `pnpm dev`）为主；仅当改动 `packages/mobile/` 时才用 mobile dev。
+
+## 准备
+
+1. 确认 dev 已运行：PC 用 `pnpm dev`（端口见 `.env.development` 的 `VITE_PORT`，常见 5599）。先查 `terminals/` 避免重复启动。
+2. URL：`http://localhost:{VITE_PORT}{VITE_PUBLIC_PATH}`（开发多为 `/`）。
+3. 从改动文件反查 `src/router/modules/` 定位路由；否则登录后从首页菜单进入。
+
+## PC 登录（需鉴权时先执行）
+
+未登录会跳转 `/login`（`src/views/login/index.vue`）。用内置浏览器自动登录：
+
+| 项 | 值 |
+|----|-----|
+| 账号 | `Admin` |
+| 密码 | `123456Aa` |
+
+1. 打开 `http://localhost:{VITE_PORT}/login`（或访问受保护路由触发跳转）。
+2. `browser_snapshot` 后：在 placeholder **「账号」** 输入 `Admin`，**「密码」** 输入 `123456Aa`。
+3. 点击主按钮 **「登录」**，等待进入系统（成功提示或菜单出现）后再测目标功能。
+
+登录失败（接口/环境异常）时：在汇报中写明现象，勿反复猜密码。
+
+## MCP 流程（`cursor-ide-browser`）
+
+`browser_tabs` → `browser_navigate` → `browser_lock`(lock) → `browser_snapshot` → **按需登录** → 交互（click/fill/type/scroll）→ 必要时 `browser_take_screenshot` → `browser_lock`(unlock)。以最新 snapshot 的 ref 操作；遇验证码等仍无法自动完成时再请用户介入。
+
+## 必查项
+
+目标页可打开；按用户路径操作一遍；与本次改动相关的校验/空数据/取消；改 API/列表则刷新或重查；改路由/权限则尽量测有/无权限。
+
+## 汇报（简体中文）
+
+```markdown
+## 浏览器验证
+- **环境** / **路径** / **操作** / **结果**（通过|部分通过|受阻）
+- **现象** / **未覆盖**
+```
+
+未通过则修复后**重新验证**。连接被拒则启动 dev；MCP 不可用则写明无法自动验证及建议手动步骤。
